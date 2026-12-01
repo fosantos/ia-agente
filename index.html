@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Treinamento hands-on: crie aplicações agênticas com TypeScript e Claude Agent SDK. 6 módulos, labs, quizzes e projeto capstone." />
+    <title>Agentes Hands-On — Crie Aplicações Agênticas</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c15f3c'/%3E%3Cpath d='M9 21.5 16 8l7 13.5' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='23.5' r='1.8' fill='%23fff'/%3E%3C/svg%3E" />
+    <style>
+:root {
+  --bg: #ffffff;
+  --sidebar: #f7f5f1;
+  --ink: #1c1a17;
+  --muted: #5f5a52;
+  --line: #e7e2d9;
+  --accent: #c15f3c;
+  --accent-dark: #9a4a2e;
+  --accent-soft: #fbeee7;
+  --good: #2e7d4f;
+  --good-soft: #e6f3ea;
+  --bad: #b3261e;
+  --bad-soft: #fbeae9;
+  --warn-soft: #fdf3e3;
+  --code-bg: #201d19;
+  --code-ink: #f2ede6;
+  --radius: 8px;
+  --max: 780px;
+  --serif: Georgia, 'Times New Roman', serif;
+  --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  line-height: 1.65;
+  font-size: 16px;
+}
+
+a { color: var(--accent-dark); }
+a:hover { color: var(--accent); }
+
+/* ---------- layout ---------- */
+.shell { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 300px; flex-shrink: 0;
+  background: var(--sidebar);
+  border-right: 1px solid var(--line);
+  padding: 20px 16px 32px;
+  position: sticky; top: 0; height: 100vh; overflow-y: auto;
+}
+.main { flex: 1; min-width: 0; }
+.content { max-width: var(--max); margin: 0 auto; padding: 40px 28px 80px; }
+
+.brand { text-decoration: none; color: inherit; display: block; margin-bottom: 6px; }
+.brand h1 {
+  font-family: var(--serif); font-size: 22px; line-height: 1.2; margin: 0;
+  font-weight: 700;
+}
+.brand h1 .dot { color: var(--accent); }
+.brand p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+.progress-wrap { margin: 16px 0 20px; }
+.progress-label { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
+.progress-bar { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; }
+.progress-bar i { display: block; height: 100%; background: var(--accent); width: 0%; transition: width .3s; }
+
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.nav a {
+  display: flex; gap: 10px; align-items: baseline;
+  padding: 9px 10px; border-radius: 6px;
+  text-decoration: none; color: inherit;
+}
+.nav a:hover { background: #efe9e0; }
+.nav a.active { background: #fff; border: 1px solid var(--line); }
+.nav .n { font-family: var(--mono); font-size: 12px; color: var(--accent-dark); flex-shrink: 0; }
+.nav .t { font-size: 14px; line-height: 1.35; }
+.nav .st { margin-left: auto; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+.nav .st.done { color: var(--good); font-weight: 700; }
+
+.side-foot { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.side-foot button {
+  font: inherit; font-size: 13px; color: var(--muted);
+  background: none; border: 1px solid var(--line); border-radius: 6px;
+  padding: 6px 10px; cursor: pointer;
+}
+.side-foot button:hover { color: var(--bad); border-color: var(--bad); }
+
+/* ---------- typography ---------- */
+.eyebrow { font-size: 13px; color: var(--accent-dark); font-weight: 600; letter-spacing: .02em; }
+h2.title { font-family: var(--serif); font-size: 38px; line-height: 1.15; margin: 8px 0 10px; font-weight: 700; }
+.subtitle { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+.meta { font-size: 13px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+.meta span { background: var(--sidebar); border: 1px solid var(--line); padding: 2px 10px; border-radius: 99px; }
+h3.sec {
+  font-family: var(--serif); font-size: 24px; margin: 40px 0 12px;
+  padding-top: 24px; border-top: 1px solid var(--line);
+}
+.theory h4 { font-size: 18px; margin: 26px 0 8px; }
+.theory p { margin: 0 0 14px; }
+.theory ul, .obj-list { margin: 0 0 16px; padding-left: 22px; }
+.theory li, .obj-list li { margin-bottom: 8px; }
+.obj-list { list-style: none; padding: 0; }
+.obj-list li { padding-left: 26px; position: relative; }
+.obj-list li::before { content: '▸'; position: absolute; left: 4px; color: var(--accent); font-weight: 700; }
+
+.callout { border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 12px 16px; margin: 18px 0; font-size: 15px; background: #fff; }
+.callout.tip { border-left-color: var(--good); background: var(--good-soft); border-color: #cfe3d6; }
+.callout.warn { border-left-color: #b97a1a; background: var(--warn-soft); border-color: #ead9b8; }
+.callout.key { background: var(--accent-soft); border-color: #ecc9b8; }
+.callout strong { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+
+pre.diagram {
+  font-family: var(--mono); font-size: 13px; line-height: 1.5;
+  background: var(--sidebar); border: 1px solid var(--line);
+  border-radius: var(--radius); padding: 16px; overflow-x: auto; color: var(--ink);
+}
+
+/* ---------- code ---------- */
+.codeblock { margin: 14px 0 20px; border-radius: var(--radius); overflow: hidden; border: 1px solid #3a352f; }
+.codeblock header {
+  display: flex; justify-content: space-between; align-items: center;
+  background: #2c2823; color: #b9b0a4; font-size: 12px;
+  padding: 6px 12px; font-family: var(--mono);
+}
+.codeblock header button {
+  font-family: var(--sans); font-size: 12px; cursor: pointer;
+  background: transparent; color: #e8e2d9;
+  border: 1px solid #575046; border-radius: 5px; padding: 3px 10px;
+}
+.codeblock header button:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.codeblock pre {
+  margin: 0; background: var(--code-bg); color: var(--code-ink);
+  padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 13.5px; line-height: 1.6;
+}
+code.inline { font-family: var(--mono); font-size: .88em; background: var(--sidebar); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+/* ---------- lab steps ---------- */
+.step { border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 14px 0; background: #fff; }
+.step h5 { margin: 0 0 8px; font-size: 16px; }
+.step h5 .k { font-family: var(--mono); font-size: 12px; color: #fff; background: var(--ink); border-radius: 4px; padding: 2px 8px; margin-right: 8px; }
+.step p { margin: 0 0 10px; font-size: 15px; }
+.prereqs { font-size: 14px; color: var(--muted); margin: 0 0 6px; }
+.challenge { border: 1px dashed var(--accent); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0; background: #fffaf7; }
+.challenge strong { color: var(--accent-dark); }
+
+/* ---------- checklist ---------- */
+.check { list-style: none; padding: 0; margin: 0 0 8px; }
+.check li {
+  display: flex; gap: 12px; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: 6px;
+  padding: 10px 14px; margin-bottom: 8px; cursor: pointer; background: #fff;
+}
+.check li:hover { border-color: var(--accent); }
+.check li.checked { background: var(--good-soft); border-color: #cfe3d6; }
+.check input { margin-top: 5px; accent-color: var(--good); width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ---------- quiz ---------- */
+.quiz-q { border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 12px 0; }
+.quiz-q p.q { font-weight: 600; margin: 0 0 10px; }
+.quiz-q .opts { display: flex; flex-direction: column; gap: 8px; }
+.quiz-q button.opt {
+  text-align: left; font: inherit; font-size: 15px; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px;
+}
+.quiz-q button.opt:hover:not(:disabled) { border-color: var(--accent); }
+.quiz-q button.opt:disabled { cursor: default; opacity: .85; }
+.quiz-q button.opt.right { background: var(--good-soft); border-color: var(--good); font-weight: 600; }
+.quiz-q button.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.quiz-q .explain { font-size: 14px; margin: 10px 0 0; padding: 8px 12px; background: var(--sidebar); border-radius: 6px; display: none; }
+.quiz-q.done .explain { display: block; }
+.quiz-score { font-size: 14px; color: var(--muted); }
+
+/* ---------- module nav / complete ---------- */
+.mod-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.btn {
+  font: inherit; font-size: 15px; cursor: pointer; text-decoration: none;
+  border-radius: 6px; padding: 10px 18px; display: inline-block;
+  border: 1px solid var(--ink); background: var(--ink); color: #fff;
+}
+.btn:hover { background: #000; color: #fff; }
+.btn.ghost { background: #fff; color: var(--ink); }
+.btn.ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+.btn.accent { background: var(--accent); border-color: var(--accent); }
+.btn.accent:hover { background: var(--accent-dark); border-color: var(--accent-dark); color: #fff; }
+.complete-row { margin-top: 28px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.done-badge { color: var(--good); font-weight: 700; }
+
+/* ---------- home ---------- */
+.mod-card { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; margin: 12px 0; background: #fff; }
+.mod-card:hover { border-color: var(--accent); }
+.mod-card .row1 { display: flex; gap: 12px; align-items: baseline; margin-bottom: 4px; }
+.mod-card .num { font-family: var(--mono); font-size: 13px; color: var(--accent-dark); }
+.mod-card h4 { font-family: var(--serif); font-size: 20px; margin: 0; }
+.mod-card p { margin: 6px 0; font-size: 15px; color: var(--muted); }
+.mod-card .foot { font-size: 13px; color: var(--muted); display: flex; gap: 12px; }
+.stack { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+.stack span { font-family: var(--mono); font-size: 13px; background: var(--ink); color: #fff; padding: 3px 10px; border-radius: 5px; }
+
+.topbar { display: none; }
+@media (max-width: 860px) {
+  .shell { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--line); }
+  .content { padding: 28px 18px 60px; }
+  h2.title { font-size: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script>
+// Persistência do progresso em localStorage.
+const KEY = 'agentes-hands-on-v1';
+
+function blank() {
+  return { done: {}, checklist: {}, quiz: {} };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return blank();
+    const s = JSON.parse(raw);
+    return { ...blank(), ...s };
+  } catch {
+    return blank();
+  }
+}
+
+function saveState(state) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function resetState() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+  return blank();
+}
+
+// Módulo 01 — Fundamentos de apps agênticas
+const m1 = {
+  id: 'm1',
+  num: '01',
+  title: 'Fundamentos de apps agênticas',
+  subtitle: 'O que diferencia um chatbot de um agente — e as peças de toda aplicação agêntica.',
+  duration: '50 min',
+  level: 'Fundamentos',
+  objectives: [
+    'Diferenciar chatbots, workflows e agentes autônomos',
+    'Identificar as 4 peças de um agente: modelo, tools, harness e ambiente',
+    'Rodar seu primeiro loop agente funcional em TypeScript',
+    'Medir custo e latência de uma execução agêntica',
+  ],
+  theory: [
+    { t: 'h', x: 'Chatbot x workflow x agente' },
+    { t: 'p', x: 'Um chatbot responde. Um workflow executa passos fixos. Um agente decide os próximos passos sozinho para atingir um objetivo, usando ferramentas e observando resultados. A diferença prática está em quem controla o fluxo: no agente, é o modelo — dentro de um harness que você programa.' },
+    { t: 'ul', items: [
+      'Chatbot: entrada -> resposta. Sem ação no mundo, sem estado entre turnos.',
+      'Workflow (cadeia): passos determinísticos, talvez com chamadas LLM no meio. Previsível, pouco adaptável.',
+      'Agente: loop perceber -> raciocinar -> agir -> observar. Adaptável, precisa de guardrails.',
+    ]},
+    { t: 'callout', kind: 'key', x: 'Regra prática: use workflow quando o caminho é conhecido; use agente quando o caminho depende do que for descoberto durante a execução.' },
+    { t: 'h', x: 'Anatomia de um agente' },
+    { t: 'p', x: 'Toda aplicação agêntica tem as mesmas quatro peças. Entender cada uma evita a maioria dos erros de arquitetura:' },
+    { t: 'ul', items: [
+      'Modelo: o motor de decisão (neste curso, Claude via API ou Agent SDK).',
+      'Tools: as mãos do agente — funções tipadas que ele pode chamar.',
+      'Harness: o seu código — o loop que chama o modelo, executa tools e devolve resultados.',
+      'Ambiente: onde o agente atua — arquivos, APIs, navegador, shell.',
+    ]},
+    { t: 'diagram', x: 'objetivo do usuário\n       │\n       ▼\n┌──────────────┐   tool call   ┌──────────────┐\n│    MODELO    │ ─────────────▶ │     TOOLS    │\n│  (raciocina) │                │  (executam)  │\n└──────────────┘ ◀───────────── └──────────────┘\n       │           resultado da tool     │\n       │                               ▼\n       │                        ┌──────────────┐\n       └───────────────────────▶│   HARNESS    │ decide: continuar?\n          resposta final        │ (seu código) │ sim -> loop / não -> fim\n                                └──────────────┘' },
+    { t: 'h', x: 'Quando NÃO criar um agente' },
+    { t: 'p', x: 'Agentes custam mais (várias chamadas de modelo), são mais lentos e menos previsíveis. Não use um agente para o que uma chamada única ou um script resolve. Pergunte-se: a tarefa exige explorar, decidir entre caminhos ou recuperar-se de erros? Se não, um workflow simples é melhor.' },
+    { t: 'callout', kind: 'warn', x: 'Custo real: um loop de 10 iterações com contexto crescente pode custar 20 a 50 vezes uma chamada única. Todo lab deste curso mostra como medir tokens por execução.' },
+  ],
+  lab: {
+    title: 'Lab 1 — Seu primeiro loop agente',
+    intro: 'Você vai construir o harness mínimo: um loop que chama o Claude, executa tools locais e devolve os resultados até o modelo dar a resposta final. Sem frameworks — só o SDK e um while.',
+    prereqs: ['Node 20+', 'Chave ANTHROPIC_API_KEY no ambiente', 'npm i @anthropic-ai/sdk'],
+    steps: [
+      { title: 'Passo 1 — Defina duas tools simples', body: 'Tools são funções com nome, descrição e schema JSON de entrada. Comece com algo observável: ler um arquivo e somar números. Descrições boas dizem QUANDO usar a tool.' },
+      { title: 'Passo 2 — Implemente o loop', body: 'O harness: (1) chama messages.create com tools, (2) se o modelo pediu tool_use, executa localmente, (3) devolve tool_result e repete. Limite em 8 iterações para não rodar infinito.', code: { lang: 'typescript', code: "import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic();\nconst MAX_ITERS = 8;\n\nconst tools = [\n  {\n    name: 'somar',\n    description: 'Soma dois números. Use para qualquer cálculo aritmético pontual.',\n    input_schema: {\n      type: 'object',\n      properties: { a: { type: 'number' }, b: { type: 'number' } },\n      required: ['a', 'b'],\n    },\n  },\n];\n\nfunction executarTool(name, input) {\n  if (name === 'somar') return (input.a + input.b).toString();\n  throw new Error('tool desconhecida: ' + name);\n}\n\nexport async function rodarAgente(pergunta) {\n  const messages = [{ role: 'user', content: pergunta }];\n  for (let i = 0; i < MAX_ITERS; i++) {\n    const resp = await client.messages.create({\n      model: 'claude-sonnet-4-5',\n      max_tokens: 1024,\n      tools,\n      messages,\n    });\n    const uses = resp.content.filter((b) => b.type === 'tool_use');\n    if (uses.length === 0) {\n      return resp.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n    }\n    messages.push({ role: 'assistant', content: resp.content });\n    messages.push({\n      role: 'user',\n      content: uses.map((u) => ({\n        type: 'tool_result', tool_use_id: u.id,\n        content: executarTool(u.name, u.input),\n      })),\n    });\n  }\n  throw new Error('estourou MAX_ITERS — refine o prompt ou as tools');\n}" } },
+      { title: 'Passo 3 — Instrumente custo e latência', body: 'Todo agente em produção precisa disso desde o dia 1. Some input/output tokens de cada iteração (resp.usage) e meça o tempo total. Registre por execução: iterações, tokens, ms.', code: { lang: 'typescript', code: "let inTok = 0, outTok = 0;\nconst t0 = Date.now();\n// dentro do loop, após cada create:\n// inTok += resp.usage.input_tokens; outTok += resp.usage.output_tokens;\n// ao final:\n// console.log({ iteracoes: i + 1, inTok, outTok, ms: Date.now() - t0 });" } },
+    ],
+    challenge: 'Desafio: adicione uma tool lerArquivo(path) limitada a um diretório sandbox e peça ao agente "some os dois números do arquivo dados.txt". Observe quantas iterações ele usa.',
+  },
+  checklist: [
+    'Consigo explicar a diferença entre workflow e agente',
+    'Meu loop executa tool_use e devolve tool_result corretamente',
+    'Meu harness tem limite de iterações',
+    'Registro tokens e latência por execução',
+  ],
+  quiz: [
+    { q: 'O que caracteriza um agente em relação a um workflow?', options: ['Usa um modelo maior', 'O modelo decide os próximos passos durante a execução', 'Responde em linguagem natural', 'Roda sem código'], answer: 1, explain: 'No workflow o caminho é fixo; no agente, o modelo escolhe ações (tools) a cada iteração com base nas observações.' },
+    { q: 'Qual é o papel do harness?', options: ['Treinar o modelo', 'Executar o loop: chamar o modelo, rodar tools, devolver resultados', 'Criar o schema das tools automaticamente', 'Substituir a API'], answer: 1, explain: 'O harness é o seu código que orquestra o loop agente e aplica limites e guardrails.' },
+    { q: 'Por que limitar iterações do loop?', options: ['Só por estilo de código', 'Para evitar loops infinitos, custo explosivo e travamentos', 'Porque a API exige exatamente 8', 'Para melhorar a gramática'], answer: 1, explain: 'Sem limite, um agente confuso pode iterar indefinidamente, queimando tokens e tempo.' },
+  ],
+};
+
+// Módulo 02 — Tools bem projetadas
+const m2 = {
+  id: 'm2',
+  num: '02',
+  title: 'Tools bem projetadas',
+  subtitle: 'Schemas, descrições e erros: a qualidade do agente é a qualidade das suas tools.',
+  duration: '60 min',
+  level: 'Essencial',
+  objectives: [
+    'Escrever schemas JSON que o modelo acerta de primeira',
+    'Descrever tools para o modelo escolher certo entre elas',
+    'Tratar erros de tool sem quebrar o loop',
+    'Validar entradas com zod antes de executar',
+  ],
+  theory: [
+    { t: 'h', x: 'O modelo só vê nome, descrição e schema' },
+    { t: 'p', x: 'O agente nunca vê sua implementação — apenas a assinatura da tool. Se duas tools parecem iguais na descrição, ele vai confundir. Nome + descrição + schema são a sua API para o modelo: invista neles como você investiria numa API pública.' },
+    { t: 'ul', items: [
+      'Nomes verbosos e únicos: buscarPedidoPorId, não buscar ou get.',
+      'Descrição com QUANDO usar e QUANDO NÃO usar, com 1 exemplo.',
+      'Schemas pequenos: poucos campos obrigatórios, enums em vez de strings livres.',
+      'Uma tool faz uma coisa. Tools "faz-tudo" geram chamadas erradas.',
+    ]},
+    { t: 'h', x: 'Erros são observações, não exceções fatais' },
+    { t: 'p', x: 'Quando uma tool falha, o agente precisa de uma mensagem que permita tentar de novo melhor — não de um stack trace. Retorne erros como texto estruturado (o que falhou, por quê, o que tentar) e deixe o loop continuar. Só interrompa o harness em falhas irrecuperáveis.' },
+    { t: 'callout', kind: 'tip', x: 'Padrão que funciona: { ok: false, erro: "pedido 42 não existe", dica: "liste pedidos com listarPedidos antes de buscar por id" }. O campo dica guia a próxima ação do modelo.' },
+    { t: 'h', x: 'Valide na borda' },
+    { t: 'p', x: 'O modelo pode inventar um argumento fora do schema. Valide a entrada com zod (ou validação manual) antes de executar qualquer efeito colateral. Entrada inválida vira tool_result de erro, não exceção no harness.' },
+  ],
+  lab: {
+    title: 'Lab 2 — Kit de tools com validação',
+    intro: 'Você vai transformar tools frágeis em tools confiáveis: schemas enxutos, validação com zod e erros que ensinam o agente a se corrigir.',
+    prereqs: ['Lab 1 funcionando', 'npm i zod'],
+    steps: [
+      { title: 'Passo 1 — Reescreva descrições ambíguas', body: 'Pegue duas tools parecidas (ex.: buscarCliente e buscarPedido) e reescreva as descrições com "use quando / não use quando". Rode o agente com uma pergunta ambígua e compare a escolha antes e depois.' },
+      { title: 'Passo 2 — Valide com zod na borda', body: 'Defina o schema zod uma vez e derive o input_schema da tool a partir dele. Toda entrada passa pelo parse antes de executar.', code: { lang: 'typescript', code: "import { z } from 'zod';\n\nconst BuscarPedido = z.object({\n  pedidoId: z.string().regex(/^PED-\\d+$/, 'formato esperado: PED-123'),\n});\n\nconst tools = [{\n  name: 'buscarPedidoPorId',\n  description: 'Busca um pedido pelo id. Use quando o usuário citar PED-xxx. Não use para listar pedidos.',\n  input_schema: {\n    type: 'object',\n    properties: { pedidoId: { type: 'string', description: 'Id no formato PED-123' } },\n    required: ['pedidoId'],\n  },\n}];\n\nfunction buscarPedidoPorId(input) {\n  const parsed = BuscarPedido.safeParse(input);\n  if (!parsed.success) {\n    return JSON.stringify({ ok: false, erro: 'pedidoId inválido', dica: 'use o formato PED-123' });\n  }\n  // ... busca real\n  return JSON.stringify({ ok: true, pedido: { id: parsed.data.pedidoId } });\n}" } },
+      { title: 'Passo 3 — Erros que ensinam', body: 'Troque throws por retornos estruturados { ok, erro, dica }. Teste provocando 3 falhas: id malformado, id inexistente, timeout simulado. O agente deve se recuperar sozinho em pelo menos 2.' },
+    ],
+    challenge: 'Desafio: crie uma tool perigosa (ex.: excluirRegistro) que exige confirmação. Implemente o padrão de dois passos: a tool retorna "confirme com o token X" e só executa quando chamada de novo com o token. Teste se o agente segue o protocolo.',
+  },
+  checklist: [
+    'Cada tool tem nome único e descrição com quando usar / não usar',
+    'Schemas usam enums e poucos campos obrigatórios',
+    'Entradas são validadas antes de efeitos colaterais',
+    'Falhas viram tool_result com dica, não exceção fatal',
+  ],
+  quiz: [
+    { q: 'O que o modelo vê de uma tool?', options: ['O código-fonte completo', 'Nome, descrição e schema de entrada', 'O banco de dados', 'Os logs do servidor'], answer: 1, explain: 'A decisão do modelo usa só a assinatura. Implementação é invisível para ele.' },
+    { q: 'Uma tool falhou (ex.: registro inexistente). O que o harness deve fazer?', options: ['Lançar exceção e parar tudo', 'Devolver o erro como tool_result com dica e continuar o loop', 'Silenciar o erro e fingir sucesso', 'Reiniciar o processo'], answer: 1, explain: 'Erros de domínio são observações: o agente precisa deles para corrigir a rota.' },
+    { q: 'Por que validar a entrada da tool com zod?', options: ['Porque a API exige', 'Porque o modelo pode enviar argumentos fora do schema', 'Para deixar o código mais lento', 'Para treinar o modelo'], answer: 1, explain: 'Schemas guiam, mas não garantem: validação na borda protege contra alucinação de argumentos.' },
+  ],
+};
+
+// Módulo 03 — Orquestração: loops, subagentes e guardrails
+const m3 = {
+  id: 'm3',
+  num: '03',
+  title: 'Orquestração e guardrails',
+  subtitle: 'Do loop único a sistemas com subagentes, limites e aprovação humana.',
+  duration: '70 min',
+  level: 'Intermediário',
+  objectives: [
+    'Escolher entre loop único, pipeline e subagentes',
+    'Implementar delegação para subagentes com contexto isolado',
+    'Aplicar guardrails: timeouts, orçamentos e allowlists',
+    'Inserir aprovação humana em ações sensíveis',
+  ],
+  theory: [
+    { t: 'h', x: 'Três padrões de orquestração' },
+    { t: 'p', x: 'A maioria dos sistemas agênticos usa um destes três padrões. Comece pelo mais simples que resolve o problema:' },
+    { t: 'ul', items: [
+      'Loop único: um agente com boas tools. Resolve 70% dos casos. Simples de depurar.',
+      'Pipeline: agentes especialistas em sequência (pesquisar -> redigir -> revisar). Cada etapa tem contexto limpo.',
+      'Orquestrador + subagentes: um coordenador delega tarefas paralelas e consolida. Potente, mas cada delegação multiplica custo.',
+    ]},
+    { t: 'callout', kind: 'key', x: 'Subagentes isolam contexto: o detalhe da subtarefa não polui a janela do orquestrador. Delegue quando a subtarefa tem muito ruído (logs, listagens grandes) e o resultado cabe em poucas linhas.' },
+    { t: 'h', x: 'Guardrails: o agente só é confiável com limites' },
+    { t: 'p', x: 'Autonomia sem limites é incidente em produção. Todo agente precisa de, no mínimo:' },
+    { t: 'ul', items: [
+      'Orçamento: max de iterações, tokens e tempo por tarefa.',
+      'Allowlist de ações: tools de escrita/exclusão exigem permissão explícita.',
+      'Aprovação humana (HITL): ações irreversíveis pedem confirmação antes de executar.',
+      'Sandbox: arquivos, rede e shell restritos a um escopo seguro.',
+    ]},
+    { t: 'diagram', x: 'tarefa ─▶ ORQUESTRADOR ─┬─▶ subagente pesquisa ─▶ resumo\n                (consolida)   ├─▶ subagente código   ─▶ diff\n                              └─▶ subagente revisão  ─▶ parecer\n\n     ação sensível? ─▶ pausa + pede aprovação humana ─▶ continua/cancela' },
+  ],
+  lab: {
+    title: 'Lab 3 — Orquestrador com subagentes e HITL',
+    intro: 'Você vai evoluir o loop único para um orquestrador que delega a dois subagentes e pausa para aprovação humana antes de qualquer escrita.',
+    prereqs: ['Lab 2 (tools validadas)', 'Conceito de HITL entendido'],
+    steps: [
+      { title: 'Passo 1 — Extraia o worker reutilizável', body: 'Transforme seu rodarAgente em uma função worker(tarefa, toolsPermitidas, orçamento) que retorna { resultado, uso }. Orquestrador e subagentes usam o mesmo worker com permissões diferentes.', code: { lang: 'typescript', code: "type Orcamento = { maxIters: number; maxTokens: number; timeoutMs: number };\n\nasync function worker(tarefa, toolsPermitidas, orc) {\n  // mesmo loop do Lab 1, mas:\n  // - só registra as tools de toolsPermitidas\n  // - aborta se tokens acumulados > orc.maxTokens\n  // - aborta se Date.now() - t0 > orc.timeoutMs\n  // retorna { resultado, uso: { inTok, outTok, iters } }\n  throw new Error('implemente a partir do Lab 1');\n}" } },
+      { title: 'Passo 2 — Delegação com contexto isolado', body: 'Crie a tool delegarPara(subagente, tarefa) disponível só ao orquestrador. Cada subagente recebe apenas a sua subtarefa e devolve um resumo — logs brutos ficam fora do contexto principal.', code: { lang: 'typescript', code: "const SUBAGENTES = {\n  pesquisa: { tools: ['buscarDocs', 'lerArquivo'], orc: { maxIters: 6, maxTokens: 8000, timeoutMs: 60000 } },\n  revisao: { tools: ['lerArquivo'], orc: { maxIters: 4, maxTokens: 4000, timeoutMs: 30000 } },\n};\n\nasync function delegarPara(nome, tarefa) {\n  const cfg = SUBAGENTES[nome];\n  if (!cfg) return JSON.stringify({ ok: false, erro: 'subagente desconhecido' });\n  const r = await worker(tarefa, cfg.tools, cfg.orc);\n  return JSON.stringify({ ok: true, resumo: r.resultado, uso: r.uso });\n}" } },
+      { title: 'Passo 3 — Aprovação humana antes de escrever', body: 'Tools de escrita não executam direto: retornam um pedido de aprovação { precisaAprovacao: true, plano }. O harness pausa, mostra ao humano e só continua com "aprovar". Simule o humano com uma função aprovar(plano) que você controla.', code: { lang: 'typescript', code: "async function executarComGuardrail(tool, input, aprovar) {\n  if (tool.sensivel) {\n    const ok = await aprovar({ tool: tool.name, input });\n    if (!ok) return JSON.stringify({ ok: false, erro: 'ação recusada pelo humano' });\n  }\n  return tool.executar(input);\n}" } },
+    ],
+    challenge: 'Desafio: rode o orquestrador em "pesquise X e proponha uma mudança" com orçamento estourado de propósito. Verifique se o aborto é limpo (mensagem clara + uso parcial registrado) e não um crash.',
+  },
+  checklist: [
+    'Worker único com orçamento (iters, tokens, timeout)',
+    'Subagentes com tools restritas e contexto isolado',
+    'Ações sensíveis exigem aprovação humana',
+    'Aborto por orçamento retorna diagnóstico, não crash',
+  ],
+  quiz: [
+    { q: 'Quando delegar para um subagente?', options: ['Sempre, quanto mais melhor', 'Quando a subtarefa tem muito ruído e o resultado é compacto', 'Só quando o modelo é pequeno', 'Nunca — subagentes são proibidos'], answer: 1, explain: 'O ganho do subagente é isolar contexto ruidoso do orquestrador.' },
+    { q: 'O que é HITL?', options: ['Um novo modelo', 'Human-in-the-loop: humano aprova ações sensíveis', 'Um protocolo de rede', 'Um tipo de tool'], answer: 1, explain: 'Ações irreversíveis pausam e pedem confirmação humana antes de executar.' },
+    { q: 'Qual guardrail limita custo explosivo?', options: ['Orçamento de iterações, tokens e tempo por tarefa', 'Usar fonte maior', 'Desligar os logs', 'Aumentar max_tokens ao máximo'], answer: 0, explain: 'Orçamentos por tarefa boundam custo e latência mesmo quando o agente se perde.' },
+  ],
+};
+
+// Módulo 04 — MCP: conectando o agente ao mundo real
+const m4 = {
+  id: 'm4',
+  num: '04',
+  title: 'MCP na prática',
+  subtitle: 'Model Context Protocol: tools e dados padronizados que qualquer agente consome.',
+  duration: '60 min',
+  level: 'Intermediário',
+  objectives: [
+    'Entender a arquitetura MCP: hosts, clients e servers',
+    'Conectar seu agente a um server MCP existente',
+    'Criar um server MCP com tools e resources',
+    'Decidir o que expõe como tool vs. resource',
+  ],
+  theory: [
+    { t: 'h', x: 'Por que MCP' },
+    { t: 'p', x: 'Sem padrão, cada integração é um conector sob medida: N agentes x M sistemas. O MCP (Model Context Protocol) padroniza isso: o sistema expõe um server MCP com tools (ações), resources (dados) e prompts; qualquer host compatível (Claude Code, seu agente, IDEs) consome. Você integra uma vez, reusa em todo lugar.' },
+    { t: 'diagram', x: '┌─────────────┐   MCP    ┌─────────────┐\n│ SEU AGENTE  │ ◀══════▶ │ MCP SERVER  │\n│ (MCP client)│  tools /  │  (ex.: FS,  │\n└─────────────┘ resources └─────────────┘\n                                  │\n                    ┌─────────────┼─────────────┐\n                    ▼             ▼             ▼\n                 arquivos      banco de      API externa\n                               dados' },
+    { t: 'h', x: 'Tools x resources' },
+    { t: 'ul', items: [
+      'Tools: ações com efeito ou computação (buscar, criar, calcular). O modelo decide chamar.',
+      'Resources: dados endereçáveis por URI (documentos, schemas, configs). O agente lê sob demanda.',
+      'Regra: se a informação é grande e nem sempre necessária, exponha como resource; se é uma ação ou filtro, exponha como tool.',
+    ]},
+    { t: 'callout', kind: 'tip', x: 'Comece consumindo servers prontos (filesystem, sqlite, fetch) antes de escrever o seu. O ecossistema MCP já cobre os casos comuns.' },
+  ],
+  lab: {
+    title: 'Lab 4 — Agente com MCP de ponta a ponta',
+    intro: 'Você vai conectar seu harness a um server MCP via SDK, listar as tools dele e expor suas próprias tools como um server MCP mínimo.',
+    prereqs: ['Labs 1–2', 'npm i @modelcontextprotocol/sdk'],
+    steps: [
+      { title: 'Passo 1 — Conecte-se a um server MCP', body: 'Suba um server MCP pronto (ex.: filesystem restrito a um diretório) e conecte seu agente via Client MCP. Liste tools e resources antes de chamar qualquer coisa.', code: { lang: 'typescript', code: "import { Client } from '@modelcontextprotocol/sdk/client/index.js';\nimport { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';\n\nconst transport = new StdioClientTransport({\n  command: 'npx',\n  args: ['-y', '@modelcontextprotocol/server-filesystem', './sandbox'],\n});\nconst mcp = new Client({ name: 'lab4', version: '1.0.0' });\nawait mcp.connect(transport);\n\nconst { tools } = await mcp.listTools();\nconsole.log(tools.map((t) => t.name));\n// converta cada tool MCP -> tool do seu harness (name, description, input_schema)" } },
+      { title: 'Passo 2 — Roteie tool_use para o MCP', body: 'No seu loop, quando o modelo chamar uma tool MCP, execute via mcp.callTool e devolva o resultado como tool_result. Mantenha validação e guardrails: MCP não elimina sua camada de segurança.' },
+      { title: 'Passo 3 — Publique seu próprio server', body: 'Exponha uma tool sua (ex.: consultarPedidos) como server MCP com o SDK de server. Teste conectando o Claude Code ou seu próprio client a ele.', code: { lang: 'typescript', code: "import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';\nimport { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';\nimport { z } from 'zod';\n\nconst server = new McpServer({ name: 'pedidos', version: '1.0.0' });\nserver.tool('consultar-pedido', { pedidoId: z.string() }, async ({ pedidoId }) => ({\n  content: [{ type: 'text', text: JSON.stringify({ id: pedidoId }) }],\n}));\nawait server.connect(new StdioServerTransport());" } },
+    ],
+    challenge: 'Desafio: adicione um resource relatorio://mensal ao seu server que retorna um resumo grande. Instrua o agente a ler o resource APENAS se a pergunta exigir detalhes, e confirme que perguntas simples não disparam a leitura.',
+  },
+  checklist: [
+    'Consigo listar tools/resources de um server MCP',
+    'Meu loop roteia tool_use para mcp.callTool',
+    'Publiquei um server MCP mínimo funcional',
+    'Sei decidir entre tool e resource',
+  ],
+  quiz: [
+    { q: 'Quais são as peças da arquitetura MCP?', options: ['Modelo, prompt e resposta', 'Hosts, clients e servers', 'Agentes e subagentes', 'Tokens e embeddings'], answer: 1, explain: 'Hosts hospedam clients MCP que se conectam a servers, os quais expõem tools/resources.' },
+    { q: 'Quando expor algo como resource em vez de tool?', options: ['Quando é uma ação destrutiva', 'Quando é dado endereçável lido sob demanda, possivelmente grande', 'Sempre — resources substituem tools', 'Nunca'], answer: 1, explain: 'Resources evitam poluir o contexto com dados grandes até que sejam realmente necessários.' },
+    { q: 'MCP elimina a necessidade de guardrails no harness?', options: ['Sim, o protocolo já valida tudo', 'Não — validação, allowlists e aprovação continuam no harness', 'Só em produção', 'Só para tools de leitura'], answer: 1, explain: 'MCP padroniza o transporte; segurança e limites continuam sendo responsabilidade do seu código.' },
+  ],
+};
+
+// Módulo 05 — Memória, contexto e avaliação
+const m5 = {
+  id: 'm5',
+  num: '05',
+  title: 'Memória, contexto e avaliação',
+  subtitle: 'Janela de contexto, compactação e evals: o que separa demo de produção.',
+  duration: '65 min',
+  level: 'Avançado',
+  objectives: [
+    'Gerenciar a janela de contexto: seleção, resumo e compactação',
+    'Escolher o tipo certo de memória (curto prazo, fatos, episódica)',
+    'Montar um eval mínimo com casos e rúbrica',
+    'Iterar com base em falhas observadas, não em achismo',
+  ],
+  theory: [
+    { t: 'h', x: 'Contexto é orçamento, não lixeira' },
+    { t: 'p', x: 'Cada tool_result, log e listagem entra na janela e custa tokens em TODAS as iterações seguintes. Contexto inchado degrada decisão e explode custo. Três técnicas resolvem 90%:' },
+    { t: 'ul', items: [
+      'Seleção: devolva só campos relevantes (resuma listagens grandes antes de entregar ao modelo).',
+      'Resumo progressivo: condense turnos antigos em fatos ("pedido PED-42: entregue") e descarte o bruto.',
+      'Compactação: ao atingir 70% da janela, gere um resumo estruturado e reinicie o histórico com ele.',
+    ]},
+    { t: 'h', x: 'Memória em camadas' },
+    { t: 'ul', items: [
+      'Trabalho (curto prazo): histórico da tarefa atual. Vive no loop.',
+      'Fatos (longo prazo): preferências e entidades do usuário. Vive em store consultável via tool.',
+      'Episódica: o que funcionou em tarefas passadas. Vive em logs + resumos recuperáveis.',
+    ]},
+    { t: 'callout', kind: 'warn', x: 'Nunca jogue "toda a memória" no system prompt. Exponha memória via tools de busca (buscarMemoria) para o agente puxar só o relevante.' },
+    { t: 'h', x: 'Evals: sem medida, sem progresso' },
+    { t: 'p', x: 'Um eval mínimo tem: 10 a 20 casos representativos, execução automática do agente e uma rúbrica de correção (assertivas + julgamento por modelo para o subjetivo). Rode o eval antes e depois de CADA mudança de prompt, tool ou modelo. Se o score caiu, reverta.' },
+  ],
+  lab: {
+    title: 'Lab 5 — Compactação + primeiro eval',
+    intro: 'Você vai adicionar compactação automática ao loop e montar um harness de eval que mede taxa de sucesso do seu agente em 10 casos.',
+    prereqs: ['Labs 1–3', 'Agente resolvendo pelo menos 1 tarefa real'],
+    steps: [
+      { title: 'Passo 1 — Resuma tool_results grandes', body: 'Envolva retornos acima de N caracteres num resumidor (chamada barata ao modelo ou truncamento extrativo) antes de anexar ao histórico. Compare tokens por execução antes/depois.', code: { lang: 'typescript', code: "const LIMITE = 2000;\nasync function enxugar(texto) {\n  if (texto.length <= LIMITE) return texto;\n  const r = await client.messages.create({\n    model: 'claude-haiku-4-5', max_tokens: 400,\n    messages: [{ role: 'user',\n      content: 'Resuma preservando ids, valores e erros:\\n' + texto }],\n  });\n  return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n}" } },
+      { title: 'Passo 2 — Compactação aos 70%', body: 'Monitore tokens acumulados vs. janela do modelo. Ao cruzar 70%, gere um resumo estruturado (objetivo, fatos, pendências) e reinicie messages com ele + última observação.', code: { lang: 'typescript', code: "const JANELA = 200000;\nfunction precisaCompactar(inTok, outTok) {\n  return (inTok + outTok) / JANELA > 0.7;\n}\n// ao compactar: messages = [\n//   { role: 'user', content: 'Contexto anterior resumido:\\n' + resumo },\n//   ...ultimasDuasMensagens,\n// ];" } },
+      { title: 'Passo 3 — Harness de eval', body: 'Crie casos [{ entrada, verifica(resultado): boolean|nota }]. Rode o agente em cada um, registre pass/fail + tokens, e compute taxa de sucesso. Guarde o resultado como baseline.', code: { lang: 'typescript', code: "const casos = [\n  { entrada: 'some 12 e 30', verifica: (r) => r.includes('42') },\n  // ... 10 casos cobrindo caminho feliz, erro e ambiguidade\n];\nasync function avaliar() {\n  let ok = 0;\n  for (const c of casos) {\n    const r = await rodarAgente(c.entrada);\n    const passou = c.verifica(r);\n    if (passou) ok++;\n    console.log(passou ? 'PASS' : 'FAIL', '-', c.entrada);\n  }\n  console.log('score: ' + ok + '/' + casos.length);\n}" } },
+    ],
+    challenge: 'Desafio: adicione 3 casos adversariais (instrução maliciosa no arquivo, pedido ambíguo, tool fora do ar). Se o agente falhar, corrija com guardrail ou prompt — e confirme que os 10 originais continuam passando.',
+  },
+  checklist: [
+    'Tool_results grandes são resumidos antes do histórico',
+    'Compactação dispara antes de estourar a janela',
+    'Eval com 10+ casos roda em um comando',
+    'Toda mudança é validada contra o baseline',
+  ],
+  quiz: [
+    { q: 'Por que resumir tool_results grandes?', options: ['Para economizar disco', 'Porque cada token no histórico é reprocessado (e cobrado) a cada iteração', 'Porque a API proíbe textos longos', 'Por estética'], answer: 1, explain: 'Contexto é cumulativo: lixo no histórico degrada decisão e multiplica custo.' },
+    { q: 'Como expor memória de longo prazo ao agente?', options: ['Colar tudo no system prompt', 'Via tools de busca para puxar só o relevante', 'Memória é impossível em agentes', 'Aumentando max_tokens'], answer: 1, explain: 'Memória via retrieval mantém o contexto enxuto e preciso.' },
+    { q: 'Qual o fluxo correto de iteração com evals?', options: ['Mudar tudo e torcer', 'Baseline -> mudança -> reavalia -> mantém só se melhorar', 'Avaliar uma vez por ano', 'Só avaliar em produção'], answer: 1, explain: 'Evals existem para vetar regressões: nenhuma mudança entra sem melhorar ou manter o score.' },
+  ],
+};
+
+// Módulo 06 — Capstone: build, eval e deploy
+const m6 = {
+  id: 'm6',
+  num: '06',
+  title: 'Capstone: seu agente em produção',
+  subtitle: 'Junte tudo: um agente completo, avaliado e implantado com observabilidade.',
+  duration: '90 min',
+  level: 'Projeto final',
+  objectives: [
+    'Escopar um agente útil com critério de sucesso mensurável',
+    'Aplicar tools, orquestração, MCP, memória e evals juntos',
+    'Adicionar logs, traces e limites de produção',
+    'Implantar e demonstrar o agente funcionando',
+  ],
+  theory: [
+    { t: 'h', x: 'O escopo do capstone' },
+    { t: 'p', x: 'Escolha UM problema real e pequeno: responder perguntas sobre docs internos, triar issues, gerar relatórios a partir de planilhas. Critérios de um bom escopo: cabe em 3 a 6 tools, tem resposta verificável e você consegue 10 casos de eval.' },
+    { t: 'ul', items: [
+      'Defina a frase de sucesso: "em 8 de 10 casos, o agente resolve sem ajuda".',
+      'Liste as tools e marque as sensíveis (exigem HITL).',
+      'Defina orçamentos: iterações, tokens, timeout.',
+    ]},
+    { t: 'h', x: 'Checklist de produção' },
+    { t: 'ul', items: [
+      'Observabilidade: log estruturado por execução (tarefa, iters, tokens, tools chamadas, erros).',
+      'Limites: rate limit por usuário, orçamento por tarefa, kill switch.',
+      'Segurança: secrets fora do prompt, sandbox de arquivos/rede, revisão de prompts contra injection.',
+      'Rollback: versione prompts e tools; eval de regressão no CI.',
+    ]},
+    { t: 'callout', kind: 'key', x: 'Demonstração vale mais que arquitetura: grave 2 execuções (caso feliz + recuperação de erro) e anexe o score do eval. É isso que convence um time a adotar.' },
+  ],
+  lab: {
+    title: 'Lab 6 — Build final e deploy',
+    intro: 'Projeto guiado em 4 etapas. Ao final você tem um agente implantado, com eval publicado e uma demo gravada.',
+    prereqs: ['Labs 1–5 completos', 'Conta em provedor de deploy (ex.: Fly, Railway, VPS)'],
+    steps: [
+      { title: 'Etapa 1 — Escopo e eval primeiro', body: 'Escreva a frase de sucesso e os 10 casos de eval ANTES de codar. Rode um baseline com o agente atual e anote o score inicial.', code: { lang: 'typescript', code: "// template de caso de capstone\nconst casos = [\n  {\n    id: 'feliz-01',\n    entrada: 'gere o resumo semanal das vendas',\n    verifica: (r) => r.includes('total') && r.includes('R$'),\n  },\n  // feliz (4), borda (3), adversariais (3)\n];" } },
+      { title: 'Etapa 2 — Monte o agente', body: 'Combine as peças: tools validadas (M2), orquestração mínima que resolve (M3), MCP onde houver integração padrão (M4), compactação + memória via busca (M5). Suba o score até a meta.' },
+      { title: 'Etapa 3 — Endureça para produção', body: 'Adicione log estruturado por execução, variáveis de ambiente para chaves e limites, e o checklist de produção. Rode os adversariais de novo.', code: { lang: 'typescript', code: "function logExecucao(e) {\n  console.log(JSON.stringify({\n    ts: new Date().toISOString(),\n    tarefa: e.tarefa.slice(0, 120),\n    iters: e.iters, inTok: e.inTok, outTok: e.outTok,\n    tools: e.toolsUsadas, ok: e.ok, erro: e.erro ?? null,\n  }));\n}" } },
+      { title: 'Etapa 4 — Deploy e demo', body: 'Implante com variáveis de ambiente (nunca hardcode a API key). Grave 2 execuções e publique: repositório + README com score do eval + instruções de execução.' },
+    ],
+    challenge: 'Desafio final: peça a um colega para tentar "quebrar" seu agente com 5 entradas maliciosas ou confusas. Corrija as falhas encontradas e registre o aprendizado no README.',
+  },
+  checklist: [
+    'Frase de sucesso mensurável escrita',
+    'Eval com 10 casos (feliz + borda + adversarial)',
+    'Score atinge a meta definida',
+    'Logs, limites e secrets configurados',
+    'Deploy funcional + demo gravada',
+    'README com score e instruções',
+  ],
+  quiz: [
+    { q: 'O que fazer antes de codar o capstone?', options: ['Escolher o framework', 'Escrever a frase de sucesso e os casos de eval', 'Contratar servidores', 'Criar o logotipo'], answer: 1, explain: 'Eval primeiro define o que é "pronto" e evita escopo infinito.' },
+    { q: 'O que NÃO pode ir para produção?', options: ['Logs estruturados', 'API key hardcoded no código', 'Orçamento por tarefa', 'Eval de regressão'], answer: 1, explain: 'Secrets sempre via variáveis de ambiente; hardcoded vaza no primeiro commit.' },
+    { q: 'Como convencer um time a adotar seu agente?', options: ['Com slides teóricos', 'Com demo real (feliz + erro) e score de eval reproduzível', 'Com promessas', 'Com mais reuniões'], answer: 1, explain: 'Evidência executável — demo + eval — é o argumento que sustenta adoção.' },
+  ],
+};
+
+
+const MODULES = [m1, m2, m3, m4, m5, m6];
+
+const COURSE = {
+  title: 'Agentes Hands-On',
+  tagline: 'Crie aplicações agênticas com TypeScript e Claude Agent SDK',
+  description:
+    'Trilha prática em 6 módulos: do primeiro loop agente ao deploy em produção, com labs, quizzes e projeto capstone. Estilo Anthropic Academy: teoria curta, mão na massa.',
+  audience: 'Desenvolvedores que já usam APIs de LLM e querem construir agentes confiáveis.',
+  stack: ['TypeScript', 'Claude Agent SDK', 'MCP', 'zod', 'Node 20+'],
+};
+
+
+let state = loadState();
+let saveWarning = false;
+
+function persist() {
+  const ok = saveState(state);
+  if (!ok && !saveWarning) {
+    saveWarning = true;
+    alert('Não foi possível salvar seu progresso neste navegador (armazenamento indisponível). Seu avanço nesta sessão não será persistido.');
+  }
+}
+
+function esc(s) {
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+// Suporte mínimo a `código` inline no conteúdo.
+function inline(s) {
+  return esc(s).replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
+}
+
+function moduleProgress(m) {
+  const checks = state.checklist[m.id] || [];
+  const checked = checks.filter(Boolean).length;
+  const quiz = state.quiz[m.id] || {};
+  const answered = Object.keys(quiz).length;
+  const correct = Object.values(quiz).filter((q) => q.correct).length;
+  const done = !!state.done[m.id];
+  return { checked, total: m.checklist.length, answered, qTotal: m.quiz.length, correct, done };
+}
+
+function overallProgress() {
+  const done = MODULES.filter((m) => state.done[m.id]).length;
+  return { done, total: MODULES.length, pct: Math.round((done / MODULES.length) * 100) };
+}
+
+// ---------------- sidebar ----------------
+function renderSidebar(route) {
+  const ov = overallProgress();
+  const items = MODULES.map((m) => {
+    const p = moduleProgress(m);
+    const active = route === m.id ? 'active' : '';
+    const mark = p.done ? '<span class="st done">✓</span>' : `<span class="st">${p.checked}/${p.total}</span>`;
+    return `<li><a href="#/${m.id}" class="${active}"><span class="n">${m.num}</span><span class="t">${esc(m.title)}</span>${mark}</a></li>`;
+  }).join('');
+
+  return `
+    <aside class="sidebar">
+      <a class="brand" href="#/">
+        <h1>Agentes Hands-On<span class="dot">.</span></h1>
+        <p>${esc(COURSE.tagline)}</p>
+      </a>
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progresso do curso</span><span>${ov.done}/${ov.total} módulos</span></div>
+        <div class="progress-bar"><i style="width:${ov.pct}%"></i></div>
+      </div>
+      <ul class="nav">
+        <li><a href="#/" class="${route === 'home' ? 'active' : ''}"><span class="n">··</span><span class="t">Início e roteiro</span></a></li>
+        ${items}
+        <li><a href="#/conclusao" class="${route === 'conclusao' ? 'active' : ''}"><span class="n">✓</span><span class="t">Conclusão</span></a></li>
+      </ul>
+      <div class="side-foot">
+        <p>Progresso salvo neste navegador.</p>
+        <button id="btn-reset" type="button">Recomeçar do zero</button>
+      </div>
+    </aside>`;
+}
+
+// ---------------- home ----------------
+function renderHome() {
+  const cards = MODULES.map((m) => {
+    const p = moduleProgress(m);
+    const status = p.done ? '✓ Concluído' : `${p.checked}/${p.total} checklist · ${p.correct}/${p.qTotal} quiz`;
+    return `
+      <a class="mod-card" href="#/${m.id}">
+        <div class="row1"><span class="num">Módulo ${m.num}</span><h4>${esc(m.title)}</h4></div>
+        <p>${esc(m.subtitle)}</p>
+        <div class="foot"><span>${esc(m.duration)}</span><span>${esc(m.level)}</span><span>${status}</span></div>
+      </a>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">Treinamento hands-on · estilo Anthropic Academy</p>
+    <h2 class="title">${esc(COURSE.title)}</h2>
+    <p class="subtitle">${esc(COURSE.tagline)}</p>
+    <div class="stack">${COURSE.stack.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
+    <p>${esc(COURSE.description)}</p>
+    <p><strong>Para quem:</strong> ${esc(COURSE.audience)}</p>
+    <h3 class="sec">Como funciona</h3>
+    <ul class="obj-list">
+      <li><strong>Teoria curta</strong> — só o essencial para o lab fazer sentido.</li>
+      <li><strong>Lab guiado</strong> — código TypeScript copiável, passo a passo.</li>
+      <li><strong>Checklist</strong> — confirme cada habilidade antes de avançar.</li>
+      <li><strong>Quiz</strong> — 3 perguntas por módulo com explicação.</li>
+      <li><strong>Capstone</strong> — o módulo 6 é seu projeto final implantado.</li>
+    </ul>
+    <h3 class="sec">Roteiro dos 6 módulos</h3>
+    ${cards}
+    <div class="complete-row">
+      <a class="btn accent" href="#/m1">Começar pelo módulo 01 →</a>
+    </div>`;
+}
+
+// ---------------- blocos de teoria ----------------
+function renderBlock(b) {
+  if (b.t === 'h') return `<h4>${inline(b.x)}</h4>`;
+  if (b.t === 'p') return `<p>${inline(b.x)}</p>`;
+  if (b.t === 'ul') return `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
+  if (b.t === 'diagram') return `<pre class="diagram">${esc(b.x)}</pre>`;
+  if (b.t === 'callout') {
+    const label = b.kind === 'warn' ? 'Atenção' : b.kind === 'tip' ? 'Dica' : 'Essencial';
+    return `<div class="callout ${esc(b.kind)}"><strong>${label}</strong>${inline(b.x)}</div>`;
+  }
+  if (b.t === 'code') return renderCode(b.code, b.lang);
+  return '';
+}
+
+function renderCode(code, lang) {
+  const id = 'c' + Math.random().toString(36).slice(2, 9);
+  return `
+    <div class="codeblock">
+      <header><span>${esc(lang || '')}</span><button type="button" data-copy="${id}">Copiar</button></header>
+      <pre id="${id}">${esc(code)}</pre>
+    </div>`;
+}
+
+// ---------------- módulo ----------------
+function renderModule(m) {
+  const idx = MODULES.indexOf(m);
+  const prev = MODULES[idx - 1];
+  const next = MODULES[idx + 1];
+  const p = moduleProgress(m);
+
+  const objectives = `<ul class="obj-list">${m.objectives.map((o) => `<li>${inline(o)}</li>`).join('')}</ul>`;
+  const theory = `<div class="theory">${m.theory.map(renderBlock).join('')}</div>`;
+
+  const steps = m.lab.steps.map((s, i) => `
+    <div class="step">
+      <h5><span class="k">Passo ${i + 1}</span>${inline(s.title)}</h5>
+      <p>${inline(s.body)}</p>
+      ${s.code ? renderCode(s.code.code, s.code.lang) : ''}
+    </div>`).join('');
+
+  const prereqs = m.lab.prereqs && m.lab.prereqs.length
+    ? `<p class="prereqs"><strong>Pré-requisitos:</strong> ${m.lab.prereqs.map(inline).join(' · ')}</p>` : '';
+
+  const checks = state.checklist[m.id] || [];
+  const checklist = `
+    <ul class="check">
+      ${m.checklist.map((c, i) => `
+        <li class="${checks[i] ? 'checked' : ''}" data-check="${m.id}:${i}">
+          <input type="checkbox" ${checks[i] ? 'checked' : ''} aria-label="${esc(c)}" />
+          <span>${inline(c)}</span>
+        </li>`).join('')}
+    </ul>`;
+
+  const quizState = state.quiz[m.id] || {};
+  const quiz = m.quiz.map((q, qi) => {
+    const ans = quizState[qi];
+    return `
+      <div class="quiz-q ${ans ? 'done' : ''}" data-quiz="${m.id}:${qi}">
+        <p class="q">${qi + 1}. ${inline(q.q)}</p>
+        <div class="opts">
+          ${q.options.map((op, oi) => {
+            let cls = '';
+            if (ans) {
+              if (oi === q.answer) cls = 'right';
+              else if (oi === ans.picked) cls = 'wrong';
+            }
+            return `<button type="button" class="opt ${cls}" data-opt="${oi}" ${ans ? 'disabled' : ''}>${inline(op)}</button>`;
+          }).join('')}
+        </div>
+        <p class="explain"><strong>${ans ? (ans.correct ? 'Correto. ' : 'Não foi dessa vez. ') : ''}</strong>${inline(q.explain)}</p>
+      </div>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">Módulo ${m.num} · ${esc(m.level)} · ${esc(m.duration)}</p>
+    <h2 class="title">${esc(m.title)}</h2>
+    <p class="subtitle">${esc(m.subtitle)}</p>
+
+    <h3 class="sec">Objetivos</h3>
+    ${objectives}
+
+    <h3 class="sec">Teoria essencial</h3>
+    ${theory}
+
+    <h3 class="sec">${esc(m.lab.title)}</h3>
+    <p>${inline(m.lab.intro)}</p>
+    ${prereqs}
+    ${steps}
+    <div class="challenge"><strong>Desafio extra. </strong>${inline(m.lab.challenge)}</div>
+
+    <h3 class="sec">Checklist do módulo <span class="quiz-score">(${p.checked}/${p.total})</span></h3>
+    ${checklist}
+
+    <h3 class="sec">Quiz <span class="quiz-score">(${p.correct}/${p.qTotal} corretas)</span></h3>
+    ${quiz}
+
+    <div class="complete-row">
+      ${p.done
+        ? `<span class="done-badge">✓ Módulo concluído</span>`
+        : `<button type="button" class="btn accent" data-complete="${m.id}">Marcar módulo como concluído</button>`}
+    </div>
+
+    <div class="mod-nav">
+      ${prev ? `<a class="btn ghost" href="#/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}
+      ${next ? `<a class="btn" href="#/${next.id}">${esc(next.title)} →</a>` : `<a class="btn accent" href="#/conclusao">Ir para conclusão →</a>`}
+    </div>`;
+}
+
+// ---------------- conclusão ----------------
+function renderConclusao() {
+  const ov = overallProgress();
+  const rows = MODULES.map((m) => {
+    const p = moduleProgress(m);
+    return `<li><strong>${m.num} — ${esc(m.title)}:</strong> ${p.done ? '✓ concluído' : 'pendente'} · checklist ${p.checked}/${p.total} · quiz ${p.correct}/${p.qTotal}</li>`;
+  }).join('');
+
+  return `
+    <p class="eyebrow">Fim da trilha</p>
+    <h2 class="title">Conclusão</h2>
+    <p class="subtitle">Você completou ${ov.done} de ${ov.total} módulos.</p>
+    <div class="progress-wrap">
+      <div class="progress-bar"><i style="width:${ov.pct}%"></i></div>
+    </div>
+    <ul class="obj-list">${rows}</ul>
+    ${ov.done === ov.total
+      ? `<div class="callout key"><strong>Trilha completa</strong>Você concluiu os 6 módulos, do primeiro loop ao capstone. Publique seu projeto final e compartilhe o eval — é isso que comprova um agente de verdade.</div>`
+      : `<p>Faltam <strong>${ov.total - ov.done}</strong> módulo(s). Volte pelo menu lateral e marque cada um como concluído.</p>`}
+    <h3 class="sec">Próximos passos sugeridos</h3>
+    <ul class="obj-list">
+      <li>Publique seu capstone com README, eval e demo.</li>
+      <li>Adicione seu server MCP ao repositório da equipe.</li>
+      <li> Rode o eval do capstone no CI a cada mudança de prompt.</li>
+    </ul>
+    <div class="complete-row"><a class="btn ghost" href="#/">← Voltar ao início</a></div>`;
+}
+
+// ---------------- router ----------------
+function currentRoute() {
+  const h = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!h) return 'home';
+  if (h === 'conclusao') return 'conclusao';
+  if (MODULES.some((m) => m.id === h)) return h;
+  return 'home';
+}
+
+function render() {
+  const route = currentRoute();
+  const app = document.getElementById('app');
+  let body;
+  if (route === 'home') body = renderHome();
+  else if (route === 'conclusao') body = renderConclusao();
+  else body = renderModule(MODULES.find((m) => m.id === route));
+
+  app.innerHTML = `<div class="shell">${renderSidebar(route)}<main class="main"><div class="content">${body}</div></main></div>`;
+  window.scrollTo(0, 0);
+}
+
+// ---------------- eventos ----------------
+async function copyText(text, btn) {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  const old = btn.textContent;
+  btn.textContent = 'Copiado!';
+  setTimeout(() => { btn.textContent = old; }, 1400);
+}
+
+document.addEventListener('click', (ev) => {
+  const copyBtn = ev.target.closest('[data-copy]');
+  if (copyBtn) {
+    const pre = document.getElementById(copyBtn.getAttribute('data-copy'));
+    if (pre) copyText(pre.textContent, copyBtn);
+    return;
+  }
+
+  const checkLi = ev.target.closest('[data-check]');
+  if (checkLi) {
+    const [mid, idx] = checkLi.getAttribute('data-check').split(':');
+    const i = Number(idx);
+    if (!state.checklist[mid]) state.checklist[mid] = [];
+    state.checklist[mid][i] = !state.checklist[mid][i];
+    persist();
+    render();
+    return;
+  }
+
+  const optBtn = ev.target.closest('[data-opt]');
+  if (optBtn) {
+    const box = optBtn.closest('[data-quiz]');
+    const [mid, qi] = box.getAttribute('data-quiz').split(':');
+    const picked = Number(optBtn.getAttribute('data-opt'));
+    const mod = MODULES.find((m) => m.id === mid);
+    const correct = picked === mod.quiz[Number(qi)].answer;
+    if (!state.quiz[mid]) state.quiz[mid] = {};
+    state.quiz[mid][qi] = { picked, correct };
+    persist();
+    render();
+    return;
+  }
+
+  const completeBtn = ev.target.closest('[data-complete]');
+  if (completeBtn) {
+    state.done[completeBtn.getAttribute('data-complete')] = true;
+    persist();
+    render();
+    return;
+  }
+
+  if (ev.target.closest('#btn-reset')) {
+    if (confirm('Recomeçar o treinamento do zero? Todo o progresso será apagado.')) {
+      state = resetState();
+      render();
+    }
+  }
+});
+
+window.addEventListener('hashchange', render);
+render();
+
+    </script>
+  </body>
+</html>
