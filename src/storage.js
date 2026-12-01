@@ -1,4 +1,4 @@
-// Persistência do progresso em localStorage.
+// Progress persistence in localStorage.
 const KEY = 'agentes-hands-on-v1';
 
 function blank() {

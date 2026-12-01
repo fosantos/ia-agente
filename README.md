@@ -1,44 +1,44 @@
-# Agentes Hands-On — Treinamento de Aplicações Agênticas
+# Hands-On Agents — Agentic Applications Training
 
-Trilha prática em 6 módulos para criar aplicações agênticas com **TypeScript e Claude Agent SDK**, no estilo Anthropic Academy: teoria curta + labs com código copiável + checklist + quiz + projeto capstone.
+Hands-on 6-module track for building agentic applications with **TypeScript and the Claude Agent SDK**, in the Anthropic Academy style: short theory + labs with copyable code + checklist + quiz + capstone project.
 
-**Sem servidor, sem build, sem dependências**: o treinamento é um único `index.html` autocontido. Abra com duplo clique.
+**No server, no build, no dependencies**: the training is a single self-contained `index.html`. Open it with a double click.
 
-## Usar
+## Use
 
-Abra [index.html](index.html) direto no navegador (duplo clique funciona — `file://`).
+Open [index.html](index.html) directly in the browser (double click works — `file://`).
 
-## Publicar no GitHub Pages
+## Publish to GitHub Pages
 
-Sem Actions, sem build:
+No Actions, no build:
 
-1. Suba o repositório para o GitHub (branch `main`).
-2. Em **Settings → Pages → Build and deployment**, selecione **Deploy from a branch** + pasta `/ (root)`.
-3. Acesse `https://SEU-USUARIO.github.io/SEU-REPO/`.
+1. Push the repository to GitHub (`main` branch).
+2. Under **Settings → Pages → Build and deployment**, select **Deploy from a branch** + the `/ (root)` folder.
+3. Visit `https://YOUR-USER.github.io/YOUR-REPO/`.
 
-## Módulos
+## Modules
 
-| # | Módulo | Duração |
-|---|--------|---------|
-| 01 | Fundamentos de apps agênticas | 50 min |
-| 02 | Tools bem projetadas | 60 min |
-| 03 | Orquestração e guardrails | 70 min |
-| 04 | MCP na prática | 60 min |
-| 05 | Memória, contexto e avaliação | 65 min |
-| 06 | Capstone: seu agente em produção | 90 min |
+| # | Module | Duration |
+|---|--------|----------|
+| 01 | Agentic app fundamentals | 50 min |
+| 02 | Well-designed tools | 60 min |
+| 03 | Orchestration and guardrails | 70 min |
+| 04 | MCP in practice | 60 min |
+| 05 | Memory, context, and evaluation | 65 min |
+| 06 | Capstone: your agent in production | 90 min |
 
-## Editar o conteúdo
+## Edit the content
 
-O conteúdo editável vive em `src/` e o `index.html` é gerado a partir dele:
+The editable content lives in `src/` and `index.html` is generated from it:
 
-- `src/course/m1.js`…`m6.js` — teoria, labs, checklist e quiz de cada módulo
-- `src/main.js` — roteador, renderização e interações
-- `src/styles.css` — visual · `src/storage.js` — progresso em localStorage
+- `src/course/m1.js`…`m6.js` — theory, labs, checklist, and quiz for each module
+- `src/main.js` — router, rendering, and interactions
+- `src/styles.css` — visuals · `src/storage.js` — progress in localStorage
 
-Após editar, regenere com qualquer Node instalado (zero dependências):
+After editing, regenerate with any installed Node (zero dependencies):
 
 ```bash
 node build.js
 ```
 
-O progresso do aluno (checklist, quiz, módulos concluídos) fica em `localStorage` do navegador.
+Student progress (checklist, quiz, completed modules) is stored in the browser `localStorage`.

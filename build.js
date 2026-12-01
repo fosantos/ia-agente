@@ -1,5 +1,5 @@
-// Gera index.html único e autocontido a partir de src/.
-// Zero dependências: só `node build.js`. O resultado abre via file:// sem servidor.
+// Builds a single self-contained index.html from src/.
+// Zero dependencies: just `node build.js`. The result opens via file:// with no server.
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -15,16 +15,16 @@ const main = stripImports(read('./src/main.js'));
 
 const bundle = [storage, mods, index, main].join('\n');
 
-if (bundle.includes('</script')) throw new Error('bundle contém </script> — quebraria o HTML');
-if (/^\s*import[\s(]/m.test(bundle)) throw new Error('bundle contém import não resolvido');
+if (bundle.includes('</script')) throw new Error('bundle contains </script> — would break the HTML');
+if (/^\s*import[\s(]/m.test(bundle)) throw new Error('bundle contains an unresolved import');
 
 const html = `<!doctype html>
-<html lang="pt-BR">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Treinamento hands-on: crie aplicações agênticas com TypeScript e Claude Agent SDK. 6 módulos, labs, quizzes e projeto capstone." />
-    <title>Agentes Hands-On — Crie Aplicações Agênticas</title>
+    <meta name="description" content="Hands-on training: build agentic applications with TypeScript and the Claude Agent SDK. 6 modules, labs, quizzes, and a capstone project." />
+    <title>Hands-On Agents — Build Agentic Applications</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c15f3c'/%3E%3Cpath d='M9 21.5 16 8l7 13.5' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='23.5' r='1.8' fill='%23fff'/%3E%3C/svg%3E" />
     <style>
 ${css}
@@ -40,4 +40,4 @@ ${bundle}
 `;
 
 writeFileSync(new URL('./index.html', import.meta.url), html);
-console.log('index.html gerado:', html.length, 'bytes');
+console.log('index.html generated:', html.length, 'bytes');

@@ -9,7 +9,7 @@ function persist() {
   const ok = saveState(state);
   if (!ok && !saveWarning) {
     saveWarning = true;
-    alert('Não foi possível salvar seu progresso neste navegador (armazenamento indisponível). Seu avanço nesta sessão não será persistido.');
+    alert('Could not save your progress in this browser (storage unavailable). Your progress in this session will not be persisted.');
   }
 }
 
@@ -21,7 +21,7 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
-// Suporte mínimo a `código` inline no conteúdo.
+// Minimal `code` inline support in content.
 function inline(s) {
   return esc(s).replace(/`([^`]+)`/g, '<code class="inline">$1</code>');
 }
@@ -54,21 +54,21 @@ function renderSidebar(route) {
   return `
     <aside class="sidebar">
       <a class="brand" href="#/">
-        <h1>Agentes Hands-On<span class="dot">.</span></h1>
+        <h1>Hands-On Agents<span class="dot">.</span></h1>
         <p>${esc(COURSE.tagline)}</p>
       </a>
       <div class="progress-wrap">
-        <div class="progress-label"><span>Progresso do curso</span><span>${ov.done}/${ov.total} módulos</span></div>
+        <div class="progress-label"><span>Course progress</span><span>${ov.done}/${ov.total} modules</span></div>
         <div class="progress-bar"><i style="width:${ov.pct}%"></i></div>
       </div>
       <ul class="nav">
-        <li><a href="#/" class="${route === 'home' ? 'active' : ''}"><span class="n">··</span><span class="t">Início e roteiro</span></a></li>
+        <li><a href="#/" class="${route === 'home' ? 'active' : ''}"><span class="n">··</span><span class="t">Home and roadmap</span></a></li>
         ${items}
-        <li><a href="#/conclusao" class="${route === 'conclusao' ? 'active' : ''}"><span class="n">✓</span><span class="t">Conclusão</span></a></li>
+        <li><a href="#/conclusion" class="${route === 'conclusion' ? 'active' : ''}"><span class="n">✓</span><span class="t">Conclusion</span></a></li>
       </ul>
       <div class="side-foot">
-        <p>Progresso salvo neste navegador.</p>
-        <button id="btn-reset" type="button">Recomeçar do zero</button>
+        <p>Progress saved in this browser.</p>
+        <button id="btn-reset" type="button">Restart from scratch</button>
       </div>
     </aside>`;
 }
@@ -77,45 +77,45 @@ function renderSidebar(route) {
 function renderHome() {
   const cards = MODULES.map((m) => {
     const p = moduleProgress(m);
-    const status = p.done ? '✓ Concluído' : `${p.checked}/${p.total} checklist · ${p.correct}/${p.qTotal} quiz`;
+    const status = p.done ? '✓ Completed' : `${p.checked}/${p.total} checklist · ${p.correct}/${p.qTotal} quiz`;
     return `
       <a class="mod-card" href="#/${m.id}">
-        <div class="row1"><span class="num">Módulo ${m.num}</span><h4>${esc(m.title)}</h4></div>
+        <div class="row1"><span class="num">Module ${m.num}</span><h4>${esc(m.title)}</h4></div>
         <p>${esc(m.subtitle)}</p>
         <div class="foot"><span>${esc(m.duration)}</span><span>${esc(m.level)}</span><span>${status}</span></div>
       </a>`;
   }).join('');
 
   return `
-    <p class="eyebrow">Treinamento hands-on · estilo Anthropic Academy</p>
+    <p class="eyebrow">Hands-on training · Anthropic Academy style</p>
     <h2 class="title">${esc(COURSE.title)}</h2>
     <p class="subtitle">${esc(COURSE.tagline)}</p>
     <div class="stack">${COURSE.stack.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
     <p>${esc(COURSE.description)}</p>
-    <p><strong>Para quem:</strong> ${esc(COURSE.audience)}</p>
-    <h3 class="sec">Como funciona</h3>
+    <p><strong>Who it is for:</strong> ${esc(COURSE.audience)}</p>
+    <h3 class="sec">How it works</h3>
     <ul class="obj-list">
-      <li><strong>Teoria curta</strong> — só o essencial para o lab fazer sentido.</li>
-      <li><strong>Lab guiado</strong> — código TypeScript copiável, passo a passo.</li>
-      <li><strong>Checklist</strong> — confirme cada habilidade antes de avançar.</li>
-      <li><strong>Quiz</strong> — 3 perguntas por módulo com explicação.</li>
-      <li><strong>Capstone</strong> — o módulo 6 é seu projeto final implantado.</li>
+      <li><strong>Short theory</strong> — just enough for the lab to make sense.</li>
+      <li><strong>Guided lab</strong> — copyable TypeScript code, step by step.</li>
+      <li><strong>Checklist</strong> — confirm each skill before moving on.</li>
+      <li><strong>Quiz</strong> — 3 questions per module with explanations.</li>
+      <li><strong>Capstone</strong> — module 6 is your deployed final project.</li>
     </ul>
-    <h3 class="sec">Roteiro dos 6 módulos</h3>
+    <h3 class="sec">Roadmap: 6 modules</h3>
     ${cards}
     <div class="complete-row">
-      <a class="btn accent" href="#/m1">Começar pelo módulo 01 →</a>
+      <a class="btn accent" href="#/m1">Start with module 01 →</a>
     </div>`;
 }
 
-// ---------------- blocos de teoria ----------------
+// ---------------- theory blocks ----------------
 function renderBlock(b) {
   if (b.t === 'h') return `<h4>${inline(b.x)}</h4>`;
   if (b.t === 'p') return `<p>${inline(b.x)}</p>`;
   if (b.t === 'ul') return `<ul>${b.items.map((i) => `<li>${inline(i)}</li>`).join('')}</ul>`;
   if (b.t === 'diagram') return `<pre class="diagram">${esc(b.x)}</pre>`;
   if (b.t === 'callout') {
-    const label = b.kind === 'warn' ? 'Atenção' : b.kind === 'tip' ? 'Dica' : 'Essencial';
+    const label = b.kind === 'warn' ? 'Warning' : b.kind === 'tip' ? 'Tip' : 'Key point';
     return `<div class="callout ${esc(b.kind)}"><strong>${label}</strong>${inline(b.x)}</div>`;
   }
   if (b.t === 'code') return renderCode(b.code, b.lang);
@@ -126,12 +126,12 @@ function renderCode(code, lang) {
   const id = 'c' + Math.random().toString(36).slice(2, 9);
   return `
     <div class="codeblock">
-      <header><span>${esc(lang || '')}</span><button type="button" data-copy="${id}">Copiar</button></header>
+      <header><span>${esc(lang || '')}</span><button type="button" data-copy="${id}">Copy</button></header>
       <pre id="${id}">${esc(code)}</pre>
     </div>`;
 }
 
-// ---------------- módulo ----------------
+// ---------------- module ----------------
 function renderModule(m) {
   const idx = MODULES.indexOf(m);
   const prev = MODULES[idx - 1];
@@ -143,13 +143,13 @@ function renderModule(m) {
 
   const steps = m.lab.steps.map((s, i) => `
     <div class="step">
-      <h5><span class="k">Passo ${i + 1}</span>${inline(s.title)}</h5>
+      <h5><span class="k">Step ${i + 1}</span>${inline(s.title)}</h5>
       <p>${inline(s.body)}</p>
       ${s.code ? renderCode(s.code.code, s.code.lang) : ''}
     </div>`).join('');
 
   const prereqs = m.lab.prereqs && m.lab.prereqs.length
-    ? `<p class="prereqs"><strong>Pré-requisitos:</strong> ${m.lab.prereqs.map(inline).join(' · ')}</p>` : '';
+    ? `<p class="prereqs"><strong>Prerequisites:</strong> ${m.lab.prereqs.map(inline).join(' · ')}</p>` : '';
 
   const checks = state.checklist[m.id] || [];
   const checklist = `
@@ -177,78 +177,78 @@ function renderModule(m) {
             return `<button type="button" class="opt ${cls}" data-opt="${oi}" ${ans ? 'disabled' : ''}>${inline(op)}</button>`;
           }).join('')}
         </div>
-        <p class="explain"><strong>${ans ? (ans.correct ? 'Correto. ' : 'Não foi dessa vez. ') : ''}</strong>${inline(q.explain)}</p>
+        <p class="explain"><strong>${ans ? (ans.correct ? 'Correct. ' : 'Not this time. ') : ''}</strong>${inline(q.explain)}</p>
       </div>`;
   }).join('');
 
   return `
-    <p class="eyebrow">Módulo ${m.num} · ${esc(m.level)} · ${esc(m.duration)}</p>
+    <p class="eyebrow">Module ${m.num} · ${esc(m.level)} · ${esc(m.duration)}</p>
     <h2 class="title">${esc(m.title)}</h2>
     <p class="subtitle">${esc(m.subtitle)}</p>
 
-    <h3 class="sec">Objetivos</h3>
+    <h3 class="sec">Objectives</h3>
     ${objectives}
 
-    <h3 class="sec">Teoria essencial</h3>
+    <h3 class="sec">Essential theory</h3>
     ${theory}
 
     <h3 class="sec">${esc(m.lab.title)}</h3>
     <p>${inline(m.lab.intro)}</p>
     ${prereqs}
     ${steps}
-    <div class="challenge"><strong>Desafio extra. </strong>${inline(m.lab.challenge)}</div>
+    <div class="challenge"><strong>Extra challenge. </strong>${inline(m.lab.challenge)}</div>
 
-    <h3 class="sec">Checklist do módulo <span class="quiz-score">(${p.checked}/${p.total})</span></h3>
+    <h3 class="sec">Module checklist <span class="quiz-score">(${p.checked}/${p.total})</span></h3>
     ${checklist}
 
-    <h3 class="sec">Quiz <span class="quiz-score">(${p.correct}/${p.qTotal} corretas)</span></h3>
+    <h3 class="sec">Quiz <span class="quiz-score">(${p.correct}/${p.qTotal} correct)</span></h3>
     ${quiz}
 
     <div class="complete-row">
       ${p.done
-        ? `<span class="done-badge">✓ Módulo concluído</span>`
-        : `<button type="button" class="btn accent" data-complete="${m.id}">Marcar módulo como concluído</button>`}
+        ? `<span class="done-badge">✓ Module completed</span>`
+        : `<button type="button" class="btn accent" data-complete="${m.id}">Mark module as completed</button>`}
     </div>
 
     <div class="mod-nav">
       ${prev ? `<a class="btn ghost" href="#/${prev.id}">← ${esc(prev.title)}</a>` : '<span></span>'}
-      ${next ? `<a class="btn" href="#/${next.id}">${esc(next.title)} →</a>` : `<a class="btn accent" href="#/conclusao">Ir para conclusão →</a>`}
+      ${next ? `<a class="btn" href="#/${next.id}">${esc(next.title)} →</a>` : `<a class="btn accent" href="#/conclusion">Go to conclusion →</a>`}
     </div>`;
 }
 
-// ---------------- conclusão ----------------
-function renderConclusao() {
+// ---------------- conclusion ----------------
+function renderConclusion() {
   const ov = overallProgress();
   const rows = MODULES.map((m) => {
     const p = moduleProgress(m);
-    return `<li><strong>${m.num} — ${esc(m.title)}:</strong> ${p.done ? '✓ concluído' : 'pendente'} · checklist ${p.checked}/${p.total} · quiz ${p.correct}/${p.qTotal}</li>`;
+    return `<li><strong>${m.num} — ${esc(m.title)}:</strong> ${p.done ? '✓ completed' : 'pending'} · checklist ${p.checked}/${p.total} · quiz ${p.correct}/${p.qTotal}</li>`;
   }).join('');
 
   return `
-    <p class="eyebrow">Fim da trilha</p>
-    <h2 class="title">Conclusão</h2>
-    <p class="subtitle">Você completou ${ov.done} de ${ov.total} módulos.</p>
+    <p class="eyebrow">End of the track</p>
+    <h2 class="title">Conclusion</h2>
+    <p class="subtitle">You completed ${ov.done} of ${ov.total} modules.</p>
     <div class="progress-wrap">
       <div class="progress-bar"><i style="width:${ov.pct}%"></i></div>
     </div>
     <ul class="obj-list">${rows}</ul>
     ${ov.done === ov.total
-      ? `<div class="callout key"><strong>Trilha completa</strong>Você concluiu os 6 módulos, do primeiro loop ao capstone. Publique seu projeto final e compartilhe o eval — é isso que comprova um agente de verdade.</div>`
-      : `<p>Faltam <strong>${ov.total - ov.done}</strong> módulo(s). Volte pelo menu lateral e marque cada um como concluído.</p>`}
-    <h3 class="sec">Próximos passos sugeridos</h3>
+      ? `<div class="callout key"><strong>Track complete</strong>You finished all 6 modules, from the first loop to the capstone. Publish your final project and share the eval — that is what proves a real agent.</div>`
+      : `<p><strong>${ov.total - ov.done}</strong> module(s) left. Go back through the side menu and mark each one as completed.</p>`}
+    <h3 class="sec">Suggested next steps</h3>
     <ul class="obj-list">
-      <li>Publique seu capstone com README, eval e demo.</li>
-      <li>Adicione seu server MCP ao repositório da equipe.</li>
-      <li> Rode o eval do capstone no CI a cada mudança de prompt.</li>
+      <li>Publish your capstone with README, eval, and demo.</li>
+      <li>Add your MCP server to the team repository.</li>
+      <li>Run the capstone eval in CI on every prompt change.</li>
     </ul>
-    <div class="complete-row"><a class="btn ghost" href="#/">← Voltar ao início</a></div>`;
+    <div class="complete-row"><a class="btn ghost" href="#/">← Back to start</a></div>`;
 }
 
 // ---------------- router ----------------
 function currentRoute() {
   const h = window.location.hash.replace(/^#\/?/, '').trim();
   if (!h) return 'home';
-  if (h === 'conclusao') return 'conclusao';
+  if (h === 'conclusion') return 'conclusion';
   if (MODULES.some((m) => m.id === h)) return h;
   return 'home';
 }
@@ -258,14 +258,14 @@ function render() {
   const app = document.getElementById('app');
   let body;
   if (route === 'home') body = renderHome();
-  else if (route === 'conclusao') body = renderConclusao();
+  else if (route === 'conclusion') body = renderConclusion();
   else body = renderModule(MODULES.find((m) => m.id === route));
 
   app.innerHTML = `<div class="shell">${renderSidebar(route)}<main class="main"><div class="content">${body}</div></main></div>`;
   window.scrollTo(0, 0);
 }
 
-// ---------------- eventos ----------------
+// ---------------- events ----------------
 async function copyText(text, btn) {
   try {
     await navigator.clipboard.writeText(text);
@@ -278,7 +278,7 @@ async function copyText(text, btn) {
     ta.remove();
   }
   const old = btn.textContent;
-  btn.textContent = 'Copiado!';
+  btn.textContent = 'Copied!';
   setTimeout(() => { btn.textContent = old; }, 1400);
 }
 
@@ -324,7 +324,7 @@ document.addEventListener('click', (ev) => {
   }
 
   if (ev.target.closest('#btn-reset')) {
-    if (confirm('Recomeçar o treinamento do zero? Todo o progresso será apagado.')) {
+    if (confirm('Restart training from scratch? All progress will be erased.')) {
       state = resetState();
       render();
     }

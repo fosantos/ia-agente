@@ -8,10 +8,10 @@ import m6 from './m6.js';
 export const MODULES = [m1, m2, m3, m4, m5, m6];
 
 export const COURSE = {
-  title: 'Agentes Hands-On',
-  tagline: 'Crie aplicações agênticas com TypeScript e Claude Agent SDK',
+  title: 'Hands-On Agents',
+  tagline: 'Build agentic applications with TypeScript and the Claude Agent SDK',
   description:
-    'Trilha prática em 6 módulos: do primeiro loop agente ao deploy em produção, com labs, quizzes e projeto capstone. Estilo Anthropic Academy: teoria curta, mão na massa.',
-  audience: 'Desenvolvedores que já usam APIs de LLM e querem construir agentes confiáveis.',
+    'Hands-on 6-module track: from your first agent loop to production deploy, with labs, quizzes, and a capstone project. Anthropic Academy style: short theory, hands-on practice.',
+  audience: 'Developers already using LLM APIs who want to build reliable agents.',
   stack: ['TypeScript', 'Claude Agent SDK', 'MCP', 'zod', 'Node 20+'],
 };
