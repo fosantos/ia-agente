@@ -9,9 +9,9 @@ export const MODULES = [m1, m2, m3, m4, m5, m6];
 
 export const COURSE = {
   title: 'Hands-On Agents',
-  tagline: 'Build agentic applications with TypeScript and the Claude Agent SDK',
+  tagline: 'Build agentic applications with TypeScript and Muse Spark',
   description:
-    'Hands-on 6-module track: from your first agent loop to production deploy, with labs, quizzes, and a capstone project. Anthropic Academy style: short theory, hands-on practice.',
+    'Hands-on 6-module track: from your first agent loop to production deploy, with labs, quizzes, and a capstone project. Academy style: short theory, hands-on practice.',
   audience: 'Developers already using LLM APIs who want to build reliable agents.',
-  stack: ['TypeScript', 'Claude Agent SDK', 'MCP', 'zod', 'Node 20+'],
+  stack: ['TypeScript', 'Muse Spark', 'MCP', 'zod', 'Node 20+'],
 };

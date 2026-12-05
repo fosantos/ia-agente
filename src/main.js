@@ -87,7 +87,7 @@ function renderHome() {
   }).join('');
 
   return `
-    <p class="eyebrow">Hands-on training · Anthropic Academy style</p>
+    <p class="eyebrow">Hands-on training · Academy style</p>
     <h2 class="title">${esc(COURSE.title)}</h2>
     <p class="subtitle">${esc(COURSE.tagline)}</p>
     <div class="stack">${COURSE.stack.map((s) => `<span>${esc(s)}</span>`).join('')}</div>

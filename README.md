@@ -1,6 +1,6 @@
 # Hands-On Agents — Agentic Applications Training
 
-Hands-on 6-module track for building agentic applications with **TypeScript and the Claude Agent SDK**, in the Anthropic Academy style: short theory + labs with copyable code + checklist + quiz + capstone project.
+Hands-on 6-module track for building agentic applications with **TypeScript and Muse Spark** (via the Meta Model API), in an academy style: short theory + labs with copyable code + checklist + quiz + capstone project.
 
 **No server, no build, no dependencies**: the training is a single self-contained `index.html`. Open it with a double click.
 

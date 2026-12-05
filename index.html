@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Hands-on training: build agentic applications with TypeScript and the Claude Agent SDK. 6 modules, labs, quizzes, and a capstone project." />
+    <meta name="description" content="Hands-on training: build agentic applications with TypeScript and Muse Spark. 6 modules, labs, quizzes, and a capstone project." />
     <title>Hands-On Agents — Build Agentic Applications</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c15f3c'/%3E%3Cpath d='M9 21.5 16 8l7 13.5' stroke='%23fff' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='23.5' r='1.8' fill='%23fff'/%3E%3C/svg%3E" />
     <style>
@@ -278,7 +278,7 @@ const m1 = {
     { t: 'h', x: 'Anatomy of an agent' },
     { t: 'p', x: 'Every agentic application has the same four pieces. Understanding each one avoids most architecture mistakes:' },
     { t: 'ul', items: [
-      'Model: the decision engine (in this course, Claude via API or Agent SDK).',
+      'Model: the decision engine (in this course, Muse Spark via the Meta Model API).',
       'Tools: the hands of the agent — typed functions it can call.',
       'Harness: your code — the loop that calls the model, runs tools, and returns results.',
       'Environment: where the agent acts — files, APIs, browser, shell.',
@@ -290,11 +290,11 @@ const m1 = {
   ],
   lab: {
     title: 'Lab 1 — Your first agent loop',
-    intro: 'You will build the minimal harness: a loop that calls Claude, runs local tools, and returns the results until the model gives the final answer. No frameworks — just the SDK and a while.',
-    prereqs: ['Node 20+', 'ANTHROPIC_API_KEY set in the environment', 'npm i @anthropic-ai/sdk'],
+    intro: 'You will build the minimal harness: a loop that calls Muse Spark, runs local tools, and returns the results until the model gives the final answer. No frameworks — just the SDK and a while.',
+    prereqs: ['Node 20+', 'MODEL_API_KEY (Meta Model API key) set in the environment', 'npm i @anthropic-ai/sdk'],
     steps: [
       { title: 'Step 1 — Define two simple tools', body: 'Tools are functions with a name, description, and JSON input schema. Start with something observable: reading a file and adding numbers. Good descriptions say WHEN to use the tool.' },
-      { title: 'Step 2 — Implement the loop', body: 'The harness: (1) calls messages.create with tools, (2) if the model requested tool_use, executes it locally, (3) returns tool_result and repeats. Cap at 8 iterations so it never runs forever.', code: { lang: 'typescript', code: "import Anthropic from '@anthropic-ai/sdk';\n\nconst client = new Anthropic();\nconst MAX_ITERS = 8;\n\nconst tools = [\n  {\n    name: 'add',\n    description: 'Adds two numbers. Use for any one-off arithmetic calculation.',\n    input_schema: {\n      type: 'object',\n      properties: { a: { type: 'number' }, b: { type: 'number' } },\n      required: ['a', 'b'],\n    },\n  },\n];\n\nfunction executeTool(name, input) {\n  if (name === 'add') return (input.a + input.b).toString();\n  throw new Error('unknown tool: ' + name);\n}\n\nexport async function runAgent(question) {\n  const messages = [{ role: 'user', content: question }];\n  for (let i = 0; i < MAX_ITERS; i++) {\n    const resp = await client.messages.create({\n      model: 'claude-sonnet-4-5',\n      max_tokens: 1024,\n      tools,\n      messages,\n    });\n    const uses = resp.content.filter((b) => b.type === 'tool_use');\n    if (uses.length === 0) {\n      return resp.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n    }\n    messages.push({ role: 'assistant', content: resp.content });\n    messages.push({\n      role: 'user',\n      content: uses.map((u) => ({\n        type: 'tool_result', tool_use_id: u.id,\n        content: executeTool(u.name, u.input),\n      })),\n    });\n  }\n  throw new Error('hit MAX_ITERS — refine the prompt or the tools');\n}" } },
+      { title: 'Step 2 — Implement the loop', body: 'The harness: (1) calls messages.create with tools, (2) if the model requested tool_use, executes it locally, (3) returns tool_result and repeats. Cap at 8 iterations so it never runs forever. The Meta Model API speaks the Messages format, so the same SDK works — just point it at Meta.', code: { lang: 'typescript', code: "import Anthropic from '@anthropic-ai/sdk';\n\n// Muse Spark via the Meta Model API (Messages-compatible endpoint).\nconst client = new Anthropic({\n  authToken: process.env.MODEL_API_KEY,\n  baseURL: 'https://api.meta.ai', // the SDK appends /v1/messages\n});\nconst MAX_ITERS = 8;\n\nconst tools = [\n  {\n    name: 'add',\n    description: 'Adds two numbers. Use for any one-off arithmetic calculation.',\n    input_schema: {\n      type: 'object',\n      properties: { a: { type: 'number' }, b: { type: 'number' } },\n      required: ['a', 'b'],\n    },\n  },\n];\n\nfunction executeTool(name, input) {\n  if (name === 'add') return (input.a + input.b).toString();\n  throw new Error('unknown tool: ' + name);\n}\n\nexport async function runAgent(question) {\n  const messages = [{ role: 'user', content: question }];\n  for (let i = 0; i < MAX_ITERS; i++) {\n    const resp = await client.messages.create({\n      model: 'muse-spark-1.3',\n      max_tokens: 1024,\n      tools,\n      messages,\n    });\n    const uses = resp.content.filter((b) => b.type === 'tool_use');\n    if (uses.length === 0) {\n      return resp.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n    }\n    messages.push({ role: 'assistant', content: resp.content });\n    messages.push({\n      role: 'user',\n      content: uses.map((u) => ({\n        type: 'tool_result', tool_use_id: u.id,\n        content: executeTool(u.name, u.input),\n      })),\n    });\n  }\n  throw new Error('hit MAX_ITERS — refine the prompt or the tools');\n}" } },
       { title: 'Step 3 — Instrument cost and latency', body: 'Every production agent needs this from day 1. Sum input/output tokens across iterations (resp.usage) and measure total time. Log per run: iterations, tokens, ms.', code: { lang: 'typescript', code: "let inTok = 0, outTok = 0;\nconst t0 = Date.now();\n// inside the loop, after each create:\n// inTok += resp.usage.input_tokens; outTok += resp.usage.output_tokens;\n// at the end:\n// console.log({ iterations: i + 1, inTok, outTok, ms: Date.now() - t0 });" } },
     ],
     challenge: 'Challenge: add a readFile(path) tool sandboxed to a single directory and ask the agent to "add the two numbers in data.txt". Watch how many iterations it takes.',
@@ -438,7 +438,7 @@ const m4 = {
   ],
   theory: [
     { t: 'h', x: 'Why MCP' },
-    { t: 'p', x: 'Without a standard, every integration is a bespoke connector: N agents x M systems. MCP (Model Context Protocol) standardizes this: the system exposes an MCP server with tools (actions), resources (data), and prompts; any compatible host (Claude Code, your agent, IDEs) consumes it. You integrate once, reuse everywhere.' },
+    { t: 'p', x: 'Without a standard, every integration is a bespoke connector: N agents x M systems. MCP (Model Context Protocol) standardizes this: the system exposes an MCP server with tools (actions), resources (data), and prompts; any compatible host (Muse Code, your agent, IDEs) consumes it. You integrate once, reuse everywhere.' },
     { t: 'diagram', x: '┌─────────────┐   MCP    ┌─────────────┐\n│  YOUR AGENT │ ◀══════▶ │ MCP SERVER  │\n│ (MCP client)│  tools /  │  (e.g. FS,  │\n└─────────────┘ resources └─────────────┘\n                                  │\n                    ┌─────────────┼─────────────┐\n                    ▼             ▼             ▼\n                   files       database     external API' },
     { t: 'h', x: 'Tools vs. resources' },
     { t: 'ul', items: [
@@ -455,7 +455,7 @@ const m4 = {
     steps: [
       { title: 'Step 1 — Connect to an MCP server', body: 'Start a ready-made MCP server (e.g., filesystem restricted to one directory) and connect your agent via an MCP Client. List tools and resources before calling anything.', code: { lang: 'typescript', code: "import { Client } from '@modelcontextprotocol/sdk/client/index.js';\nimport { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';\n\nconst transport = new StdioClientTransport({\n  command: 'npx',\n  args: ['-y', '@modelcontextprotocol/server-filesystem', './sandbox'],\n});\nconst mcp = new Client({ name: 'lab4', version: '1.0.0' });\nawait mcp.connect(transport);\n\nconst { tools } = await mcp.listTools();\nconsole.log(tools.map((t) => t.name));\n// convert each MCP tool -> a tool for your harness (name, description, input_schema)" } },
       { title: 'Step 2 — Route tool_use to MCP', body: 'In your loop, when the model calls an MCP tool, run it via mcp.callTool and return the result as a tool_result. Keep validation and guardrails: MCP does not replace your security layer.' },
-      { title: 'Step 3 — Publish your own server', body: 'Expose one of your tools (e.g., lookupOrders) as an MCP server with the server SDK. Test it by connecting Claude Code or your own client to it.', code: { lang: 'typescript', code: "import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';\nimport { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';\nimport { z } from 'zod';\n\nconst server = new McpServer({ name: 'orders', version: '1.0.0' });\nserver.tool('lookup-order', { orderId: z.string() }, async ({ orderId }) => ({\n  content: [{ type: 'text', text: JSON.stringify({ id: orderId }) }],\n}));\nawait server.connect(new StdioServerTransport());" } },
+      { title: 'Step 3 — Publish your own server', body: 'Expose one of your tools (e.g., lookupOrders) as an MCP server with the server SDK. Test it by connecting Muse Code or your own client to it.', code: { lang: 'typescript', code: "import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';\nimport { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';\nimport { z } from 'zod';\n\nconst server = new McpServer({ name: 'orders', version: '1.0.0' });\nserver.tool('lookup-order', { orderId: z.string() }, async ({ orderId }) => ({\n  content: [{ type: 'text', text: JSON.stringify({ id: orderId }) }],\n}));\nawait server.connect(new StdioServerTransport());" } },
     ],
     challenge: 'Challenge: add a report://monthly resource to your server that returns a large summary. Instruct the agent to read the resource ONLY if the question needs detail, and confirm that simple questions do not trigger the read.',
   },
@@ -509,8 +509,8 @@ const m5 = {
     intro: 'You will add automatic compaction to the loop and build an eval harness measuring your agent success rate over 10 cases.',
     prereqs: ['Labs 1–3', 'Agent solving at least 1 real task'],
     steps: [
-      { title: 'Step 1 — Summarize large tool_results', body: 'Wrap returns over N chars in a summarizer (cheap model call or extractive truncation) before appending to history. Compare tokens per run before/after.', code: { lang: 'typescript', code: "const LIMIT = 2000;\nasync function trim(text) {\n  if (text.length <= LIMIT) return text;\n  const r = await client.messages.create({\n    model: 'claude-haiku-4-5', max_tokens: 400,\n    messages: [{ role: 'user',\n      content: 'Summarize, preserving ids, values, and errors:\\n' + text }],\n  });\n  return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n}" } },
-      { title: 'Step 2 — Compact at 70%', body: 'Track accumulated tokens vs. the model window. Past 70%, generate a structured summary (goal, facts, pending items) and restart messages with it + the latest observation.', code: { lang: 'typescript', code: "const WINDOW = 200000;\nfunction needsCompaction(inTok, outTok) {\n  return (inTok + outTok) / WINDOW > 0.7;\n}\n// when compacting: messages = [\n//   { role: 'user', content: 'Summarized previous context:\\n' + summary },\n//   ...lastTwoMessages,\n// ];" } },
+      { title: 'Step 1 — Summarize large tool_results', body: 'Wrap returns over N chars in a summarizer (cheap model call or extractive truncation) before appending to history. Compare tokens per run before/after.', code: { lang: 'typescript', code: "const LIMIT = 2000;\nasync function trim(text) {\n  if (text.length <= LIMIT) return text;\n  const r = await client.messages.create({\n    model: 'muse-spark-1.3', max_tokens: 400,\n    messages: [{ role: 'user',\n      content: 'Summarize, preserving ids, values, and errors:\\n' + text }],\n  });\n  return r.content.filter((b) => b.type === 'text').map((b) => b.text).join('\\n');\n}" } },
+      { title: 'Step 2 — Compact at 70%', body: 'Track accumulated tokens vs. the model window. Past 70%, generate a structured summary (goal, facts, pending items) and restart messages with it + the latest observation.', code: { lang: 'typescript', code: "const WINDOW = 1000000; // Muse Spark context window (1M tokens)\nfunction needsCompaction(inTok, outTok) {\n  return (inTok + outTok) / WINDOW > 0.7;\n}\n// when compacting: messages = [\n//   { role: 'user', content: 'Summarized previous context:\\n' + summary },\n//   ...lastTwoMessages,\n// ];" } },
       { title: 'Step 3 — Eval harness', body: 'Create cases [{ input, check(result): boolean|score }]. Run the agent on each, log pass/fail + tokens, and compute the success rate. Save the result as your baseline.', code: { lang: 'typescript', code: "const cases = [\n  { input: 'add 12 and 30', check: (r) => r.includes('42') },\n  // ... 10 cases covering happy path, errors, and ambiguity\n];\nasync function evaluate() {\n  let ok = 0;\n  for (const c of cases) {\n    const r = await runAgent(c.input);\n    const passed = c.check(r);\n    if (passed) ok++;\n    console.log(passed ? 'PASS' : 'FAIL', '-', c.input);\n  }\n  console.log('score: ' + ok + '/' + cases.length);\n}" } },
     ],
     challenge: 'Challenge: add 3 adversarial cases (malicious instruction in a file, ambiguous request, tool outage). If the agent fails, fix it with a guardrail or prompt — and confirm the original 10 still pass.',
@@ -591,11 +591,11 @@ const MODULES = [m1, m2, m3, m4, m5, m6];
 
 const COURSE = {
   title: 'Hands-On Agents',
-  tagline: 'Build agentic applications with TypeScript and the Claude Agent SDK',
+  tagline: 'Build agentic applications with TypeScript and Muse Spark',
   description:
-    'Hands-on 6-module track: from your first agent loop to production deploy, with labs, quizzes, and a capstone project. Anthropic Academy style: short theory, hands-on practice.',
+    'Hands-on 6-module track: from your first agent loop to production deploy, with labs, quizzes, and a capstone project. Academy style: short theory, hands-on practice.',
   audience: 'Developers already using LLM APIs who want to build reliable agents.',
-  stack: ['TypeScript', 'Claude Agent SDK', 'MCP', 'zod', 'Node 20+'],
+  stack: ['TypeScript', 'Muse Spark', 'MCP', 'zod', 'Node 20+'],
 };
 
 
@@ -684,7 +684,7 @@ function renderHome() {
   }).join('');
 
   return `
-    <p class="eyebrow">Hands-on training · Anthropic Academy style</p>
+    <p class="eyebrow">Hands-on training · Academy style</p>
     <h2 class="title">${esc(COURSE.title)}</h2>
     <p class="subtitle">${esc(COURSE.tagline)}</p>
     <div class="stack">${COURSE.stack.map((s) => `<span>${esc(s)}</span>`).join('')}</div>
